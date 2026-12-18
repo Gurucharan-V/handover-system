@@ -1,77 +1,17 @@
-# Clinical Shift-Handover Prototype
+# Clinical Shift-Handover System
 
-**Prototype - synthetic data only - not for clinical use**
+> **Prototype — synthetic data only — not for clinical use**
 
-## Quick Start
+## The Idea
 
-1. Navigate to the correct directory:
-   ```bash
-   cd C:\Users\Asus\AppData\Local\Claude-3p\local-agent-mode-sessions\8599b66d\00000000\b33df2aa\host-cwd
-   ```
+Hospital shift changes are one of the highest-risk moments in inpatient care: critical lab values, deteriorating vitals, and pending tasks can easily fall through the cracks when responsibility passes from one team to the next.
 
-2. Install dependencies with administrator privileges:
-   ```bash
-   cd handover-system
-   npm install
-   ```
+This application is a **ward shift-handover and clinical escalation system** designed to make every handover **explicit, accountable, and auditable**:
 
-3. Generate Prisma client and run migrations:
-   ```bash
-   npx prisma generate
-   npx prisma migrate dev --name init
-   ```
+- **Explicit Ownership & Acceptance**: Incoming doctors and nurses sign in to their own role portals and explicitly accept handover responsibility for their assigned patients—no silent or assumed handoffs.
+- **Early Deterioration Detection (NEWS2)**: Automatically scores patient vitals using the National Early Warning Score 2 (NEWS2) and surfaces risk trends (`improving`, `stable`, `deteriorating`) so the sickest patients rise to the top.
+- **Structured SBAR Summaries**: Generates and lets clinicians review/confirm Situation–Background–Assessment–Recommendation (SBAR) handover notes backed by live labs, orders, and medications.
+- **Timed Escalation Ladder**: Unacknowledged critical labs, urgent orders, or overdue handover acceptances automatically escalate from the primary owner to the **Senior Resident** and **Rapid Response Team (RRT)**, with Charge Nurse ward oversight.
+- **Tamper-Evident Audit Trail**: Every clinical action, handover acceptance, and escalation is recorded in a SHA-256 hash-chained audit log with timeline replay and PDF export.
 
-4. Seed with synthetic data:
-   ```bash
-   npm run seed
-   ```
-
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-The application will be available at http://localhost:3000
-
-## Environment Variables
-
-Copy `.env.example` to `.env` and optionally add your Anthropic API key:
-```
-DATABASE_URL="file:./dev.db"
-# Optional: Add your Anthropic API key for AI-generated SBAR drafts
-# ANTHROPIC_API_KEY="sk-ant-..."
-```
-
-## Demo Scenarios
-
-1. Log in as **Charge Nurse** → go to Ward Board
-2. Use **Simulated Clock** (+5 min, +15 min, +1 hr) to fast-forward time
-3. Click **Trigger Scenario** menu:
-   - **A) Critical K+ at 02:10** - Adds critical potassium, triggers escalation
-   - **B) Doctor never accepts** - Creates pending handover, charge nurse alerted after timeout
-   - **C) NEWS2 rises 2→7** - Adds deteriorating observations, patient moves to top of risk list
-
-## Architecture Notes
-
-- **Data Model**: `prisma/schema.prisma` - all domain entities
-- **Business Logic**: `src/lib/` - NEWS2, audit log, SBAR generation, alerts
-- **UI**: Next.js App Router with Tailwind CSS, mobile-first
-- **Audit Log**: Hash-chained with SHA-256, verify/tamper buttons in timeline
-- **Simulated Clock**: Context provider for time manipulation without waiting
-- **Architecture**: Next.js 14 App Router with TypeScript and Prisma
-
-## Testing
-
-```bash
-npm run test
-```
-
-## License
-
-MIT - this is a hackathon prototype, feel free to copy, modify and experiment.
-```
-
-<system-reminder>
-<total_tokens>14995785 tokens left</total_tokens>
-</system-reminder>
-</tool_call>
+For local installation and demo instructions, see [SETUP.md](./SETUP.md).
