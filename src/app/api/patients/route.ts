@@ -4,6 +4,8 @@ import { calculateNEWS2 } from '@/lib/news2';
 import { getCriticalValues } from '@/lib/sbar';
 import { getCurrentShiftId } from '@/lib/alerts';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
