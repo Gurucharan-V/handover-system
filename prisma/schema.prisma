@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  staffId    String   @unique
+  name       String
+  role       String   // DOCTOR, NURSE, CHARGE_NURSE, SENIOR_RESIDENT, RRT
+  department String   @default("General Ward")
+  shift      String?  // DAY, NIGHT
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  doctorOwnerships  Ownership[] @relation("DoctorOwnership")
+  nurseOwnerships   Ownership[] @relation("NurseOwnership")
+  createdTasks      Task[]      @relation("TaskCreator")
+  ownedTasks        Task[]      @relation("TaskOwner")
+  alerts            Alert[]
+  auditEvents       AuditEvent[]
+
+  @@index([role, shift])
+}
+
+model Patient {
+  id          String   @id @default(cuid())
+  name        String
+  bed         String
+  age         Int
+  diagnosis   String
+  admittedAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  ownerships     Ownership[]
+  observations   Observation[]
+  labResults     LabResult[]
+  orders         Order[]
+  medications    Medication[]
+  tasks          Task[]
+  alerts         Alert[]
+  auditEvents    AuditEvent[]
+
+  @@index([bed])
+}
+
+model Ownership {
+  id          String            @id @default(cuid())
+  patientId   String
+  patient     Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId    String?
+  doctor      User?             @relation("DoctorOwnership", fields: [doctorId], references: [id])
+  nurseId     String?
+  nurse       User?             @relation("NurseOwnership", fields: [nurseId], references: [id])
+  shiftId     String
+  status      String            @default("PENDING") // PENDING, ACCEPTED
+  acceptedAt  DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([patientId, shiftId])
+  @@index([doctorId, status])
+  @@index([nurseId, status])
+}
+
+model Observation {
+  id            String   @id @default(cuid())
+  patientId     String
+  patient       Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  time          DateTime @default(now())
+  rr            Int      // Respiratory rate
+  spo2          Int      // SpO2 %
+  onOxygen      Boolean  @default(false)
+  temp          Float    // Temperature in Celsius
+  systolicBP    Int      // Systolic BP
+  hr            Int      // Heart rate
+  consciousness String   // A, V, P, U
+  createdAt     DateTime @default(now())
+
+  @@index([patientId, time])
+}
+
+model LabResult {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  test      String
+  value     Float
+  unit      String
+  refRange  String
+  isCritical Boolean @default(false)
+  time      DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@index([patientId, time])
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  text      String
+  urgency   String   // ROUTINE, URGENT, STAT
+  status    String   @default("OPEN") // OPEN, COMPLETED, CANCELLED
+  dueAt     DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([patientId, status])
+}
+
+model Medication {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  drug      String
+  dueAt     DateTime
+  givenAt   DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([patientId, dueAt])
+}
+
+model Task {
+  id          String      @id @default(cuid())
+  patientId   String
+  patient     Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  text        String
+  createdById String
+  createdBy   User        @relation("TaskCreator", fields: [createdById], references: [id])
+  ownerId     String?
+  owner       User?       @relation("TaskOwner", fields: [ownerId], references: [id])
+  status      String      @default("OPEN") // OPEN, DONE, CARRIED_OVER
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([patientId, status])
+  @@index([ownerId, status])
+}
+
+model Alert {
+  id              String            @id @default(cuid())
+  patientId       String
+  patient         Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  type            String            // CRITICAL_LAB, URGENT_ORDER, HANDOVER_TIMEOUT, NEWS2_ESCALATION
+  severity        String            // LOW, MEDIUM, HIGH, CRITICAL
+  sentToId        String
+  sentTo          User              @relation(fields: [sentToId], references: [id])
+  sentAt          DateTime          @default(now())
+  acknowledgedAt  DateTime?
+  actionNote      String?
+  escalationLevel String            @default("OWNER") // OWNER, SENIOR_RESIDENT, RRT
+  closedAt        DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([sentToId, acknowledgedAt])
+  @@index([patientId, escalationLevel])
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  seq       Int      @unique
+  time      DateTime @default(now())
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id])
+  patientId String?
+  patient   Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  type      String
+  payload   String   // JSON-serialized payload
+  prevHash  String
+  hash      String
+
+  @@index([seq])
+  @@index([patientId, time])
+}
