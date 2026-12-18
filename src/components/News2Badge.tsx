@@ -40,15 +40,15 @@ export function News2Badge({ score, riskLevel, trend, showTrend = true, compact 
   };
 
   return (
-    <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${riskColors[riskLevel]} ${compact ? 'text-sm' : 'text-base'}`}>
-      <span className={`font-bold ${compact ? 'text-lg' : 'text-xl'}`}>{score}</span>
+    <div className={`inline-flex flex-wrap items-center max-w-full rounded-lg border ${riskColors[riskLevel]} ${compact ? 'gap-1 px-2.5 py-1 text-xs' : 'gap-1.5 px-3 py-1.5 text-base'}`}>
+      <span className={`font-bold ${compact ? 'text-base' : 'text-xl'}`}>{score}</span>
       <span className="font-medium capitalize">{riskLevel.toLowerCase()}</span>
       {showTrend && (
-        <>
+        <span className="inline-flex items-center gap-1">
           <span className="text-[10px] text-gray-500 uppercase">trend</span>
           <span className="flex items-center">{trendIcons[trend]}</span>
           <span className="text-xs capitalize">{trendLabels[trend]}</span>
-        </>
+        </span>
       )}
     </div>
   );

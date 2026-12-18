@@ -129,17 +129,17 @@ export default function DashboardPage() {
         </div>
 
         {/* Patient grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredPatients.map(patient => (
             <Link
               key={patient.id}
               href={`/patient/${patient.id}`}
-              className="bg-white rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all p-4"
+              className="block overflow-hidden bg-white rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all p-4"
             >
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div>
-                  <h3 className="font-semibold text-gray-900">{patient.name}</h3>
-                  <div className="text-sm text-gray-500 flex items-center gap-2 mt-0.5">
+              <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-gray-900 truncate">{patient.name}</h3>
+                  <div className="text-sm text-gray-500 flex items-center gap-2 mt-0.5 whitespace-nowrap">
                     <span>Bed <span className="font-medium">{patient.bed}</span></span>
                     <span>|</span>
                     <span>Age <span className="font-medium">{patient.age}</span></span>
@@ -158,8 +158,8 @@ export default function DashboardPage() {
               {/* Ownership */}
               {patient.ownership && (
                 <div className="mb-3 p-2 rounded-lg bg-gray-50 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${
                       patient.ownership.myStatus === 'PENDING'
                         ? 'bg-amber-100 text-amber-800'
                         : patient.ownership.myStatus === 'ACCEPTED'
@@ -169,10 +169,10 @@ export default function DashboardPage() {
                       {patient.ownership.myStatus === 'PENDING' ? '⏳ Pending' : patient.ownership.myStatus === 'ACCEPTED' ? '✓ Accepted' : 'Not yours'}
                     </span>
                     {patient.ownership.doctorName && (
-                      <span className="text-gray-600">Dr: {patient.ownership.doctorName}</span>
+                      <span className="text-gray-600">{patient.ownership.doctorName}</span>
                     )}
                     {patient.ownership.nurseName && (
-                      <span className="text-gray-600">RN: {patient.ownership.nurseName}</span>
+                      <span className="text-gray-600">{patient.ownership.nurseName}</span>
                     )}
                   </div>
                 </div>
